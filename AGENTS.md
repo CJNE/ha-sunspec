@@ -21,6 +21,7 @@ yet a proper fix: find the root cause and fix it in the right layer.
   by default or are the float versions of those, and the models' group names.
 - `recorder.py` - lets statistics recorded under a SunSpec unit spelling go
   on under the Home Assistant unit a sensor now shows.
+- `models/` - SunSpec's 2015 definitions of models 801 to 803, Apache-2.0.
 - `tests/` - pytest with a mocked device (`tests/test_data/*.json`).
 - `scripts/simulator.py` - serves a fixture over Modbus TCP on 127.0.0.1:5020.
 
@@ -62,6 +63,9 @@ yet a proper fix: find the root cause and fix it in the right layer.
 
 - The model definitions bundled with `pysunspec2` are the authority for point
   names, types, units and symbols. Handle what they contain; never copy them.
+- SunSpec's earlier definitions stay supported: a model served at a length
+  that only its earlier definition gives is read with SunSpec's file of that
+  definition, unchanged, in `models/` (#62).
 - Unsupported points hold a "not implemented" value that `pysunspec2` reads as
   None. For accumulators that value is 0.
 - Bitfields (event flags, alarms) can have several bits set at once; they are

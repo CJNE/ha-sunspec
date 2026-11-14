@@ -37,7 +37,7 @@ Setup finds the device's models and selects the most common ones; Configure choo
 
 Numbers without a unit and the points of the curves in models 705 to 712 get no sensor.
 
-It reads any device that implements the SunSpec models, whatever the brand, with the definitions that come with pysunspec2. New and corrected models come with new pysunspec2 versions; each release of this integration uses the pysunspec2 version pinned in its `manifest.json`.
+It reads any device that implements the SunSpec models, whatever the brand, with the definitions that come with pysunspec2. New and corrected models come with new pysunspec2 versions; each release of this integration uses the pysunspec2 version pinned in its `manifest.json`. Models 801 to 803 served in the layouts SunSpec defined in 2015 are read with SunSpec's 2015 definitions, which come with the integration.
 
 ## Marketplace Installation
 
@@ -67,6 +67,10 @@ custom_components/sunspec/config_flow.py
 custom_components/sunspec/const.py
 custom_components/sunspec/entity.py
 custom_components/sunspec/manifest.json
+custom_components/sunspec/models/LICENSE
+custom_components/sunspec/models/smdx_00801.xml
+custom_components/sunspec/models/smdx_00802.xml
+custom_components/sunspec/models/smdx_00803.xml
 custom_components/sunspec/number.py
 custom_components/sunspec/recorder.py
 custom_components/sunspec/select.py
@@ -110,6 +114,10 @@ If you want to contribute to this please read the [Contribution guidelines](CONT
 This project was generated from [@oncleben31](https://github.com/oncleben31)'s [Home Assistant Custom Component Cookiecutter](https://github.com/oncleben31/cookiecutter-homeassistant-custom-component) template.
 
 Code template was mainly taken from [@Ludeeus](https://github.com/ludeeus)'s [integration_blueprint][integration_blueprint] template
+
+## License
+
+MIT, see [LICENSE](LICENSE). The files in `custom_components/sunspec/models/` are SunSpec's 2015 definitions of models 801 to 803, under the Apache License 2.0 in that folder's [LICENSE](custom_components/sunspec/models/LICENSE).
 
 ---
 
