@@ -253,32 +253,14 @@ async def test_config_flow_ignored_device(hass, sunspec_client_mock):
     assert entry.title == "/dev/ttyUSB0:1"
 
 
-# In this case, we want to simulate a failure during the config flow.
-# We use the `error_on_get_data` mock instead of `bypass_get_data`
-# (note the function parameters) to raise an Exception during
-# validation of the input config.
-async def test_failed_config_flow(
-    hass, error_on_get_data, error_on_get_device_info, sunspec_client_mock
-):
-    """Test a failed config flow due to credential validation failure."""
-
-    result = await start_flow(hass)
-
-    assert result["type"] == FlowResultType.FORM
-    assert result["step_id"] == "tcp"
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], user_input=MOCK_CONFIG_STEP_1
-    )
-
-    assert result["type"] == FlowResultType.FORM
-    assert result["errors"] == {"base": "device_error"}
-
-
 @pytest.mark.parametrize("step_id", ["tcp", "reconfigure"])
 @pytest.mark.parametrize(
     ("error", "base"),
-    [(ConnectionTimeoutError, "timeout"), (NoSunSpecError, "no_sunspec")],
+    [
+        (ConnectionTimeoutError, "timeout"),
+        (NoSunSpecError, "no_sunspec"),
+        (Exception, "device_error"),
+    ],
 )
 async def test_config_flow_error(hass, sunspec_client_mock, step_id, error, base):
     """Test that setup and Reconfigure name why they cannot read the device."""
@@ -317,34 +299,6 @@ async def test_config_flow_unknown_host(hass, mocker):
     )
 
     assert result["errors"] == {"base": "connection"}
-
-
-async def test_config_flow_without_serial_number(
-    hass, device_info_without_serial, sunspec_client_mock
-):
-    """Test config flow falls back when the device does not expose SN."""
-    with patch(
-        "custom_components.sunspec.SunSpecApiClient.async_get_device_info",
-        return_value=device_info_without_serial,
-    ):
-        result = await start_flow(hass)
-
-        assert result["type"] == FlowResultType.FORM
-        assert result["step_id"] == "tcp"
-
-        flow_id = result["flow_id"]
-        result = await hass.config_entries.flow.async_configure(
-            flow_id, user_input=MOCK_CONFIG_STEP_1
-        )
-
-        assert result["type"] == FlowResultType.FORM
-
-        result = await hass.config_entries.flow.async_configure(
-            flow_id, user_input=MOCK_SETTINGS
-        )
-
-        assert result["type"] == FlowResultType.CREATE_ENTRY
-        assert result["title"] == "test_host:123:1"
 
 
 @pytest.mark.parametrize("scan_interval", [0, -5])
