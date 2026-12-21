@@ -3,4 +3,3 @@ pytest-homeassistant[bluetooth]
 pytest-cov
 pytest-mock
 pytest-timeout
-pytest-xdist
