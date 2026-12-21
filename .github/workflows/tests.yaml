@@ -111,10 +111,7 @@ jobs:
             pytest-homeassistant-custom-component \
             "$(grep '^pysunspec2==' requirements_dev.txt)" \
             "pycares<5" \
-            pytest-cov \
-            pytest-mock \
-            pytest-timeout \
-            pytest-xdist
+            pytest-mock
       - name: Tests suite
         run: |
           sed -i 's/\bpytest_homeassistant\b/pytest_homeassistant_custom_component/g' tests/*.py
