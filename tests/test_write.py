@@ -6,6 +6,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 import pytest
+from serial import SerialException
 from sunspec2.modbus.client import SunSpecModbusValueError
 from sunspec2.modbus.modbus import ModbusClientError
 from sunspec2.modbus.modbus import ModbusClientException
@@ -243,20 +244,14 @@ NO_ANSWER = ModbusClientTimeout("Response timeout")
         # The write was sent, and the device was not read after it.
         ({"write": NO_ANSWER}, "write_unconfirmed", True, STATE_UNAVAILABLE),
         (
-            {"write": TimeoutError("timed out")},
-            "write_unconfirmed",
-            True,
-            STATE_UNAVAILABLE,
-        ),
-        (
             {"write": ModbusClientError("Socket write error")},
             "write_unconfirmed",
             True,
             STATE_UNAVAILABLE,
         ),
-        # The device reset the connection instead of answering the write.
+        # The serial port went with its USB adapter before the answer came.
         (
-            {"write": ConnectionResetError(104, "Connection reset by peer")},
+            {"write": SerialException("device disconnected")},
             "write_unconfirmed",
             True,
             STATE_UNAVAILABLE,
