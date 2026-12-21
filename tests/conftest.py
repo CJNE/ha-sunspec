@@ -13,6 +13,7 @@ import sunspec2.file.client as modbus_client
 from custom_components.sunspec.api import ConnectionError
 from custom_components.sunspec.api import ConnectionTimeoutError
 from custom_components.sunspec.api import SunSpecApiClient
+from custom_components.sunspec.api import SunSpecModelWrapper
 
 pytest_plugins = "pytest_homeassistant"
 _LOGGER: logging.Logger = logging.getLogger(__package__)
@@ -237,15 +238,13 @@ def connect_error_on_get_data():
 
 @pytest.fixture
 def overflow_error_dca():
-    """Simulate overflow error for getValue from API."""
+    """Simulate an overflow error when DCA's value is computed."""
+    get_value = SunSpecModelWrapper.getValue
 
-    def my_side_effect(*args, **kwargs):
-        if args[0] == "DCA":
-            raise OverflowError()
-        return 1
+    def overflow_dca(self, point_name, model_index=0):
+        if point_name == "DCA":
+            raise OverflowError
+        return get_value(self, point_name, model_index)
 
-    with patch(
-        "custom_components.sunspec.api.SunSpecModelWrapper.getValue",
-        side_effect=my_side_effect,
-    ):
+    with patch.object(SunSpecModelWrapper, "getValue", overflow_dca):
         yield
