@@ -1,5 +1,5 @@
 -r requirements_dev.txt
-pytest-homeassistant
+pytest-homeassistant[bluetooth]
 pytest-cov
 pytest-mock
 pytest-timeout
