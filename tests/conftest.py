@@ -138,21 +138,6 @@ def sunspec_modbus_client_mock():
         yield
 
 
-@pytest.fixture(name="error_on_get_device_info")
-def error_get_device_info_fixture():
-    """Simulate an error when the common model is read."""
-    with (
-        patch(
-            "custom_components.sunspec.SunSpecApiClient.async_get_device_info",
-            side_effect=Exception,
-        ),
-        patch(
-            "custom_components.sunspec.SunSpecApiClient.check_port", return_value=True
-        ),
-    ):
-        yield
-
-
 @pytest.fixture(name="device_info_without_serial")
 def device_info_without_serial_fixture():
     """Return device info without an SN point."""

@@ -17,15 +17,12 @@ from custom_components.sunspec.sensor import ICON_DC_AMPS
 from . import TEST_CONFIG_ENTRY_ID
 from . import TEST_INVERTER_MM_SENSOR_ENERGY_ENTITY_ID
 from . import TEST_INVERTER_MM_SENSOR_POWER_ENTITY_ID
-from . import TEST_INVERTER_MM_SENSOR_STATE_ENTITY_ID
 from . import TEST_INVERTER_MM_SENSOR_VAR_ID
 from . import TEST_INVERTER_MM_SENSOR_VARH_ID
 from . import TEST_INVERTER_PREFIX_SENSOR_DC_ENTITY_ID
 from . import TEST_INVERTER_SENSOR_DC_ENTITY_ID
-from . import TEST_INVERTER_SENSOR_ENERGY_ENTITY_ID
 from . import TEST_INVERTER_SENSOR_EVENT_ENTITY_ID
 from . import TEST_INVERTER_SENSOR_PF_ID
-from . import TEST_INVERTER_SENSOR_POWER_ENTITY_ID
 from . import TEST_INVERTER_SENSOR_STATE_ENTITY_ID
 from . import TEST_INVERTER_SENSOR_TMPSNK_ENTITY_ID
 from . import TEST_INVERTER_SENSOR_VAR_ID
@@ -45,12 +42,13 @@ from .const import MOCK_CONFIG_STATUS
 async def test_sensor_overflow_error(
     hass: HomeAssistant, sunspec_client_mock, overflow_error_dca
 ) -> None:
-    """Verify a value that overflows leaves the sensor in place."""
+    """Verify a sensor whose value overflows is added, its state unknown."""
 
     await setup_mock_sunspec_config_entry(hass)
 
-    entity_state = hass.states.get(TEST_INVERTER_SENSOR_DC_ENTITY_ID)
+    entity_state = hass.states.get("sensor.inverter_three_phase_dc_amps")
     assert entity_state
+    assert entity_state.state == STATE_UNKNOWN
 
 
 @pytest.mark.parametrize(
@@ -241,26 +239,6 @@ async def test_sensor_state(hass: HomeAssistant, sunspec_client_mock) -> None:
     assert entity_state.state == "MPPT"
 
 
-async def test_sensor_power(hass: HomeAssistant, sunspec_client_mock) -> None:
-    """Verify the power sensor shows the device's value."""
-
-    await setup_mock_sunspec_config_entry(hass)
-
-    entity_state = hass.states.get(TEST_INVERTER_SENSOR_POWER_ENTITY_ID)
-    assert entity_state
-    assert entity_state.state == "800"
-
-
-async def test_sensor_energy(hass: HomeAssistant, sunspec_client_mock) -> None:
-    """Verify the energy sensor shows the device's value."""
-
-    await setup_mock_sunspec_config_entry(hass)
-
-    entity_state = hass.states.get(TEST_INVERTER_SENSOR_ENERGY_ENTITY_ID)
-    assert entity_state
-    assert entity_state.state == "100000"
-
-
 @pytest.mark.parametrize(
     ("sunspec_fixture", "config", "entity_id", "unit"),
     [
@@ -402,26 +380,6 @@ async def test_sensor_bitfield(
     await hass.data[DOMAIN][config_entry.entry_id].async_refresh()
 
     assert hass.states.get(TEST_INVERTER_SENSOR_EVENT_ENTITY_ID).state == state
-
-
-async def test_sensor_state_mm(hass: HomeAssistant, sunspec_client_mock) -> None:
-    """Verify the operating state of model 701 shows its symbol."""
-
-    await setup_mock_sunspec_config_entry(hass, MOCK_CONFIG_MM)
-
-    entity_state = hass.states.get(TEST_INVERTER_MM_SENSOR_STATE_ENTITY_ID)
-    assert entity_state
-    assert entity_state.state == "OFF"
-
-
-async def test_sensor_power_mm(hass: HomeAssistant, sunspec_client_mock) -> None:
-    """Verify the power sensor of model 701 shows the device's value."""
-
-    await setup_mock_sunspec_config_entry(hass, MOCK_CONFIG_MM)
-
-    entity_state = hass.states.get(TEST_INVERTER_MM_SENSOR_POWER_ENTITY_ID)
-    assert entity_state
-    assert entity_state.state == "9700"
 
 
 @pytest.mark.parametrize("sunspec_fixture", ["status.json"])

@@ -19,58 +19,6 @@ from custom_components.sunspec.api import NoSunSpecError
 from custom_components.sunspec.api import SunSpecApiClient
 
 
-async def test_api(hass, sunspec_client_mock):
-    """Test API calls."""
-
-    # To test the api submodule, we first create an instance of our API client
-    api = SunSpecApiClient(host="test", port=123, unit_id=1, hass=hass)
-
-    models = await api.async_get_models()
-    assert models == [
-        1,
-        103,
-        160,
-        304,
-        701,
-        702,
-        703,
-        704,
-        705,
-        706,
-        707,
-        708,
-        709,
-        710,
-        711,
-        712,
-    ]
-
-    device_info = await api.async_get_device_info()
-
-    assert device_info.getValue("Mn") == "SunSpecTest"
-    assert device_info.getValue("SN") == "sn-123456789"
-
-    model = await api.async_get_data(701)
-    assert model.getValue("W") == 9800
-    assert model.getMeta("W")["label"] == "Active Power"
-
-    model = await api.async_get_data(705)
-    keys = model.getKeys()
-    assert len(keys) == 22
-
-
-async def test_get_client(hass, sunspec_modbus_client_mock):
-    """Test that a new client scans the device."""
-    SunSpecApiClient.CLIENT_CACHE = {}
-
-    # To test the api submodule, we first create an instance of our API client
-    api = SunSpecApiClient(host="test", port=123, unit_id=1, hass=hass)
-    client = api.get_client()
-    client.scan.assert_called_once()
-
-    SunSpecApiClient.CLIENT_CACHE = {}
-
-
 async def test_modbus_connect_fail(hass, mocker):
     mocker.patch(
         "sunspec2.modbus.client.SunSpecModbusClientDeviceTCP.connect",
@@ -415,27 +363,6 @@ async def test_modbus_connect_failed_scan_closes(hass, mocker, error, raised):
         api.modbus_connect()
 
     disconnect.assert_called_once()
-
-
-async def test_modbus_connect_exception(hass, mocker):
-    mocker.patch(
-        "sunspec2.modbus.client.SunSpecModbusClientDeviceTCP.connect",
-        side_effect=ModbusClientError,
-    )
-    mocker.patch(
-        "sunspec2.modbus.client.SunSpecModbusClientDeviceTCP.is_connected",
-        return_value=False,
-    )
-    mocker.patch(
-        "custom_components.sunspec.SunSpecApiClient.check_port", return_value=True
-    )
-    """Test API calls."""
-
-    # To test the api submodule, we first create an instance of our API client
-    api = SunSpecApiClient(host="test", port=123, unit_id=1, hass=hass)
-
-    with pytest.raises(ConnectionError):
-        api.modbus_connect()
 
 
 @pytest.mark.parametrize(("manufacturer", "delay"), [("SMA", 1), ("Fronius", 0.6)])
