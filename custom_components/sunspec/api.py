@@ -281,15 +281,14 @@ class SunSpecApiClient:
             # value does not fit the point at the scale factor it has now.
             raise ModelRefusedError(err) from err
         except OSError as err:
-            # pysunspec2 lets a failed receive through as it is.
+            # pysunspec2's serial client lets a failed receive through as it is.
             raise ConnectionError(err) from err
 
     async def run(self, job, *args):
         """Run a Modbus job in the executor and raise the integration's errors."""
         try:
             return await self._hass.async_add_executor_job(job, *args)
-        # pysunspec2's TCP client lets a write's socket timeout through as it is.
-        except (ModbusClientTimeout, TimeoutError) as err:
+        except ModbusClientTimeout as err:
             raise ConnectionTimeoutError(err) from err
         except ModbusClientException as err:
             raise ModelRefusedError(err) from err

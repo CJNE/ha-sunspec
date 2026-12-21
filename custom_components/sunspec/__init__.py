@@ -268,7 +268,8 @@ class SunSpecDataUpdateCoordinator(DataUpdateCoordinator):
         except (ModelRefusedError, ConnectionError) as err:
             key = "write_refused"
             if isinstance(err, ConnectionError):
-                # A late answer to the write must not be taken for the next one.
+                # The next request connects anew, to last: pysunspec2 drops a TCP
+                # connection on such an error, and a serial port may be gone.
                 self.api.reconnect_next()
                 self.reload_if_moved(err)
                 key = "write_failed"
