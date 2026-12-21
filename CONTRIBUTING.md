@@ -44,8 +44,8 @@ People _love_ thorough bug reports. I'm not even kidding.
 
 ## Use a Consistent Coding Style
 
-Use [ruff](https://docs.astral.sh/ruff/) and [prettier](https://prettier.io/)
-to make sure the code follows the style.
+Use [ruff](https://docs.astral.sh/ruff/) to make sure the code follows the
+style.
 
 Or use the `pre-commit` settings implemented in this repository
 (see dedicated section below).

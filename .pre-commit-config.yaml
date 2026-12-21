@@ -13,12 +13,3 @@ repos:
         args: [--fix]
       - id: ruff-format
         types_or: [python, pyi]
-  - repo: local
-    hooks:
-      - id: prettier
-        name: prettier
-        entry: prettier --write --list-different --ignore-unknown
-        language: node
-        language_version: "26.13.1"
-        types: [text]
-        additional_dependencies: ["prettier@3.10.1"]
